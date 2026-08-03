@@ -1,0 +1,84 @@
+<section class="auth-shell">
+  <div class="auth-card">
+    <p class="auth-eyebrow">
+      {{ mode === 'login' ? 'Welcome back' : mode === 'register' ? 'Create account' : 'Account recovery' }}
+    </p>
+    <h2>
+      {{ mode === 'login' ? 'Login' : mode === 'register' ? 'Register' : mode === 'forgot' ? 'Forgot password' : 'Reset password' }}
+    </h2>
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+      @if (mode === 'login') {
+        <label>
+          <span>Email or username</span>
+          <input type="text" formControlName="identifier" placeholder="name@example.com" autocomplete="username" />
+        </label>
+      } @else if (mode === 'forgot') {
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="name@example.com" autocomplete="email" />
+        </label>
+        <p class="auth-hint">Enter the email connected to your account.</p>
+      } @else if (mode === 'reset') {
+        @if (!hasResetToken) {
+          <p class="auth-error" role="alert">This reset link is missing or invalid.</p>
+        }
+        <label>
+          <span>New password</span>
+          <input type="password" formControlName="password" placeholder="********" autocomplete="new-password" />
+        </label>
+        <label>
+          <span>Confirm password</span>
+          <input type="password" formControlName="confirmPassword" placeholder="********" autocomplete="new-password" />
+        </label>
+      } @else {
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" placeholder="name@example.com" autocomplete="email" />
+        </label>
+
+        <label>
+          <span>Username</span>
+          <input type="text" formControlName="username" placeholder="your username" autocomplete="username" />
+        </label>
+
+        <label>
+          <span>Full name</span>
+          <input type="text" formControlName="fullName" placeholder="Your full name" autocomplete="name" />
+        </label>
+      }
+
+      @if (mode === 'login' || mode === 'register') {
+        <label>
+        <span>Password</span>
+        <input type="password" formControlName="password" placeholder="********" autocomplete="current-password" />
+        </label>
+      }
+
+      @if (errorMessage) {
+        <p class="auth-error" role="alert">{{ errorMessage }}</p>
+      }
+
+      @if (successMessage) {
+        <p class="auth-success" role="status">{{ successMessage }}</p>
+      }
+
+      @if (!successMessage) {
+        <button type="submit" class="publish-button" [disabled]="isSubmitting || (mode === 'reset' && !hasResetToken)">
+          {{ isSubmitting ? 'Please wait...' : mode === 'login' ? 'Sign in' : mode === 'register' ? 'Create account' : mode === 'forgot' ? 'Send reset link' : 'Change password' }}
+        </button>
+      }
+    </form>
+
+    <div class="auth-links">
+      @if (mode === 'login') {
+        <a routerLink="/forgot-password">Forgot password?</a>
+        <a routerLink="/register">Create an account</a>
+      } @else if (mode === 'register') {
+        <a routerLink="/login">Already have an account? Sign in</a>
+      } @else {
+        <a routerLink="/login">Back to login</a>
+      }
+    </div>
+  </div>
+</section>

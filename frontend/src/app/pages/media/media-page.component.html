@@ -1,0 +1,79 @@
+<div class="page-grid">
+  <app-left-sidebar [profile]="profile" [menuItems]="menuItems" [followItems]="followItems"></app-left-sidebar>
+
+  <main class="page-panel">
+    <section class="page-heading">
+      <div>
+        <p>Media library</p>
+        <h2>{{ typeLabel }}s</h2>
+      </div>
+      <span>{{ mediaItems.length }} items</span>
+    </section>
+
+    <section class="media-upload-panel">
+      <div>
+        <p>Live media library</p>
+        <strong>Upload a new {{ typeLabel.toLowerCase() }}</strong>
+      </div>
+      @if (isAuthenticated) {
+        <div class="media-upload-actions">
+          <label class="media-file-picker">
+            <i class="bi bi-paperclip"></i>
+            Choose file
+            <input
+              #fileInput
+              type="file"
+              [accept]="mediaType === 'VIDEO' ? 'video/*' : 'image/*'"
+              (change)="onFileSelected($event)"
+            />
+          </label>
+          <button type="button" class="media-upload-button" [disabled]="!selectedFile || uploading" (click)="uploadSelected()">
+            <i class="bi bi-cloud-arrow-up"></i>
+            {{ uploading ? 'Uploading...' : 'Upload' }}
+          </button>
+        </div>
+        @if (selectedFile) {
+          <span class="selected-file">{{ selectedFile.name }}</span>
+        }
+      } @else {
+        <p class="media-login-note">Sign in to upload media.</p>
+      }
+      @if (uploadNotice) {
+        <p class="media-status" role="status">{{ uploadNotice }}</p>
+      }
+    </section>
+
+    @if (notice) {
+      <p class="api-state" role="status">{{ notice }}</p>
+    }
+
+    @if (loading) {
+      <p class="api-state">Loading media...</p>
+    }
+
+    @if (mediaItems.length > 0) {
+      <div class="media-grid">
+      @for (item of mediaItems; track item.id) {
+        <article class="media-card">
+          @if (item.mediaType === 'VIDEO') {
+            <video controls preload="metadata" [src]="item.url" [attr.aria-label]="item.originalFilename || 'Uploaded video'"></video>
+          } @else {
+            <img [src]="item.url" [alt]="item.originalFilename || 'Uploaded image'" />
+          }
+          <div>
+            <strong>{{ item.originalFilename || 'Uploaded media' }}</strong>
+            <p>{{ item.contentType || item.mediaType }}</p>
+          </div>
+        </article>
+      }
+      </div>
+    } @else if (!loading) {
+      <div class="intro-panel media-empty-state">
+        <h3>No {{ typeLabel.toLowerCase() }}s yet</h3>
+        <p>Uploaded {{ typeLabel.toLowerCase() }} files will appear here.</p>
+      </div>
+    }
+  </main>
+
+  <app-right-rail [followItems]="followItems" [activityItems]="[]"></app-right-rail>
+</div>

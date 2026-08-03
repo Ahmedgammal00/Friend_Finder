@@ -1,0 +1,41 @@
+<div class="page-grid">
+  <app-left-sidebar [profile]="profile" [menuItems]="menuItems" [followItems]="followItems"></app-left-sidebar>
+
+  <main class="feed-column">
+    <app-post-composer
+      [profile]="profile"
+      [composerActions]="composerActions"
+      [publishing]="publishing"
+      (publish)="publishPost($event)"
+    ></app-post-composer>
+    @if (feedLoading) {
+      <p class="api-state">Loading your feed...</p>
+    }
+    @if (apiNotice) {
+      <p class="api-state" role="status">{{ apiNotice }}</p>
+    }
+    <section class="feed-list">
+      @for (post of posts; track post.id) {
+        <app-post-card
+          [post]="post"
+          [canManage]="post.authorId === authService.currentUser?.id"
+          (likePost)="toggleLike($event)"
+          (commentPost)="addComment($event)"
+          (editPost)="editPost($event)"
+          (deletePost)="deletePost($event)"
+        ></app-post-card>
+      }
+      @empty {
+        <p class="api-state">No posts have been shared yet.</p>
+      }
+    </section>
+    @if (hasMorePosts) {
+      <button class="load-more-button" type="button" [disabled]="loadingMore" (click)="loadMorePosts()">
+        <i class="bi bi-arrow-down-circle"></i>
+        {{ loadingMore ? 'Loading more posts...' : 'Load more posts' }}
+      </button>
+    }
+  </main>
+
+  <app-right-rail [followItems]="followItems" [activityItems]="activityItems"></app-right-rail>
+</div>

@@ -1,0 +1,20 @@
+package com.friendfinder.activity.model;
+
+public enum ActivityAction {
+    LOGIN,
+    LOGOUT,
+    CREATE_POST,
+    EDIT_POST,
+    DELETE_POST,
+    LIKE_POST,
+    UNLIKE_POST,
+    CREATE_COMMENT,
+    DELETE_COMMENT,
+    UPLOAD_IMAGE,
+    UPLOAD_VIDEO,
+    SEND_FRIEND_REQUEST,
+    ACCEPT_FRIEND_REQUEST,
+    REJECT_FRIEND_REQUEST,
+    REMOVE_FRIEND,
+    UPDATE_PROFILE
+}

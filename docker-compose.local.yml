@@ -1,0 +1,6 @@
+services:
+  backend:
+    environment:
+      SPRING_PROFILES_ACTIVE: local
+      JWT_SECRET: ZmllbmQtZmluZGVyLWRvY2tlci1sb2NhbC1zZWNyZXQta2V5LTIwMjY=
+

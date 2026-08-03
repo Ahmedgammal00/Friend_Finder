@@ -1,0 +1,48 @@
+<div class="page-grid notifications-page">
+  <app-left-sidebar [profile]="profile" [menuItems]="menuItems" [followItems]="followItems"></app-left-sidebar>
+
+  <main class="notifications-column">
+    <header class="notifications-heading">
+      <div>
+        <p class="section-kicker">Your activity</p>
+        <h1>Notifications</h1>
+      </div>
+      <button type="button" class="notifications-mark-all" [disabled]="markingAll" (click)="markAllRead()">
+        <i class="bi bi-check2-all"></i>
+        {{ markingAll ? 'Updating...' : 'Mark all read' }}
+      </button>
+    </header>
+
+    @if (loading) {
+      <p class="api-state">Loading notifications...</p>
+    }
+    @if (notice) {
+      <p class="api-state" role="status">{{ notice }}</p>
+    }
+
+    <section class="notifications-list" aria-label="Notifications list">
+      @for (notification of notifications; track notification.id) {
+        <button type="button" class="notification-row" [class.unread]="!notification.read" (click)="markRead(notification)">
+          @if (notification.actorProfilePhotoUrl) {
+            <img [src]="notification.actorProfilePhotoUrl" [alt]="notification.actorFullName || 'User'" />
+          } @else {
+            <span class="notification-avatar">{{ (notification.actorFullName || 'F').charAt(0) }}</span>
+          }
+          <span class="notification-copy">
+            <strong>{{ notification.message }}</strong>
+            <small>{{ relativeTime(notification.createdAt) }}</small>
+          </span>
+          @if (!notification.read) {
+            <span class="notification-unread-dot" aria-label="Unread"></span>
+          }
+        </button>
+      } @empty {
+        @if (!loading) {
+          <p class="empty-state"><i class="bi bi-bell-slash"></i>No notifications yet.</p>
+        }
+      }
+    </section>
+  </main>
+
+  <app-right-rail [followItems]="followItems" [activityItems]="activityItems"></app-right-rail>
+</div>

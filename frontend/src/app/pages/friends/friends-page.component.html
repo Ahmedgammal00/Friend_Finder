@@ -1,0 +1,129 @@
+<div class="page-grid">
+  <app-left-sidebar [profile]="profile" [menuItems]="menuItems" [followItems]="followItems"></app-left-sidebar>
+
+  <main class="page-panel">
+    @if (requestNotice) {
+      <p class="api-state" role="status">{{ requestNotice }}</p>
+    }
+
+    @if (receivedRequests.length > 0) {
+      <section class="friends-live-section">
+        <div class="page-heading">
+          <div>
+            <p>Connection requests</p>
+            <h2>Received Requests</h2>
+          </div>
+          <span>{{ receivedRequests.length }} pending</span>
+        </div>
+        <div class="request-list">
+          @for (request of receivedRequests; track request.id) {
+            <article class="request-row">
+              <div>
+                <strong>{{ request.sender.fullName }}</strong>
+                <span>{{ request.sender.username }}</span>
+              </div>
+              <div class="request-actions">
+                <button type="button" class="request-action accept" [disabled]="processingRequestId !== null" (click)="acceptRequest(request)">
+                  {{ processingRequestId === request.id ? 'Accepting...' : 'Accept' }}
+                </button>
+                <button type="button" class="request-action reject" [disabled]="processingRequestId !== null" (click)="rejectRequest(request)">
+                  {{ processingRequestId === request.id ? 'Rejecting...' : 'Reject' }}
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (sentRequests.length > 0) {
+      <section class="friends-live-section">
+        <div class="page-heading">
+          <div>
+            <p>Your activity</p>
+            <h2>Sent Requests</h2>
+          </div>
+          <span>{{ sentRequests.length }} pending</span>
+        </div>
+        <div class="request-list">
+          @for (request of sentRequests; track request.id) {
+            <article class="request-row">
+              <div>
+                <strong>{{ request.receiver.fullName }}</strong>
+                <span>{{ request.receiver.username }}</span>
+              </div>
+              <span class="request-pending-label">Request sent</span>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    @if (suggestions.length > 0) {
+      <section class="friends-live-section">
+        <div class="page-heading">
+          <div>
+            <p>Discover people</p>
+            <h2>Suggested Friends</h2>
+          </div>
+          <span>{{ suggestions.length }} profiles</span>
+        </div>
+        <div class="suggestion-list">
+          @for (suggestion of suggestions; track suggestion.id) {
+            <article class="suggestion-row">
+              <a class="suggestion-avatar" [routerLink]="['/profile', suggestion.id]" [attr.aria-label]="'Open ' + suggestion.fullName + ' profile'">
+                {{ suggestion.fullName.charAt(0) }}
+              </a>
+              <div>
+                <a class="person-link" [routerLink]="['/profile', suggestion.id]">{{ suggestion.fullName }}</a>
+                <span>{{ suggestion.username }}</span>
+              </div>
+              <button type="button" class="request-action accept" [disabled]="sendingUserId !== null" (click)="sendRequest(suggestion)">
+                {{ sendingUserId === suggestion.id ? 'Sending...' : 'Add friend' }}
+              </button>
+            </article>
+          }
+        </div>
+      </section>
+    }
+
+    <section class="page-heading">
+      <div>
+        <p>Social circle</p>
+        <h2>Friends</h2>
+      </div>
+      <span>{{ friends.length }} profiles</span>
+    </section>
+
+    @if (friendsLoading) {
+      <p class="api-state">Loading your friends...</p>
+    } @else if (friends.length > 0) {
+      <div class="actual-friends-list">
+        @for (friend of friends; track friend.friend.id) {
+          <article class="actual-friend-row">
+            @if (friend.friend.profilePhotoUrl) {
+              <img [src]="friend.friend.profilePhotoUrl" [alt]="friend.friend.fullName" />
+            } @else {
+              <span class="suggestion-avatar">{{ friendInitial(friend) }}</span>
+            }
+            <div>
+              <a class="person-link" [routerLink]="['/profile', friend.friend.id]">{{ friend.friend.fullName }}</a>
+              <span>{{ friend.friend.username }}</span>
+            </div>
+            <a class="friend-message-link" [routerLink]="['/messages', friend.friend.id]" [attr.aria-label]="'Message ' + friend.friend.fullName" title="Message">
+              <i class="bi bi-chat-dots"></i>
+            </a>
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="intro-panel friends-empty-state">
+        <i class="bi bi-people"></i>
+        <h3>No accepted friends yet</h3>
+        <p>Send a request from Suggested Friends to start building your circle.</p>
+      </div>
+    }
+  </main>
+
+  <app-right-rail [followItems]="followItems" [activityItems]="[]"></app-right-rail>
+</div>

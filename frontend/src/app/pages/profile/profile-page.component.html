@@ -1,0 +1,273 @@
+<section class="profile-page">
+  <div
+    class="profile-page-cover"
+    [style.backgroundImage]="selectedUser?.coverPhotoUrl ? 'linear-gradient(rgba(0, 0, 0, 0.28), rgba(0, 0, 0, 0.28)), url(' + selectedUser?.coverPhotoUrl + ')' : null"
+  ></div>
+
+  <header class="profile-page-header">
+    <div class="profile-page-identity">
+      <img
+        class="profile-page-avatar"
+        [src]="avatarUrl(selectedUser?.profilePhotoUrl, selectedUser?.fullName || profile.name)"
+        [alt]="selectedUser?.fullName || profile.name"
+      />
+      <div>
+        <h1>{{ selectedUser?.fullName || profile.name }}</h1>
+        <p>&#64;{{ selectedUser?.username || 'profile' }}</p>
+        @if (selectedUser?.about) {
+          <span>{{ selectedUser?.about }}</span>
+        }
+      </div>
+    </div>
+
+    <div class="profile-page-actions">
+      @if (selectedUser && isCurrentUser && !editMode) {
+        <button type="button" class="profile-action" (click)="beginEdit()">
+          <i class="bi bi-pencil-square"></i>
+          Edit profile
+        </button>
+      }
+      @if (selectedUser && !isCurrentUser) {
+        @if (statusLoading) {
+          <span class="profile-status">Checking connection...</span>
+        } @else if (friendStatus === 'NONE') {
+          <button type="button" class="profile-action" [disabled]="requestLoading" (click)="addFriend()">
+            <i class="bi bi-person-plus"></i>
+            {{ requestLoading ? 'Sending...' : 'Add friend' }}
+          </button>
+        } @else if (friendStatus === 'PENDING_SENT') {
+          <span class="profile-status">Friend request sent.</span>
+        } @else if (friendStatus === 'PENDING_RECEIVED') {
+          <div class="profile-request-actions">
+            <button type="button" class="profile-action" [disabled]="requestLoading" (click)="acceptRequest()">
+              <i class="bi bi-person-check"></i>
+              Accept request
+            </button>
+            <button type="button" class="profile-action secondary" [disabled]="requestLoading" (click)="rejectRequest()">
+              <i class="bi bi-person-x"></i>
+              Reject
+            </button>
+          </div>
+        } @else {
+          <a class="profile-action" [routerLink]="['/messages', selectedUser.id]">
+            <i class="bi bi-chat-dots"></i>
+            Message
+          </a>
+        }
+      }
+    </div>
+  </header>
+
+  <div class="profile-page-stats">
+    <span><strong>{{ profilePostTotal }}</strong> Posts</span>
+    <span><strong>{{ profileFriendTotal }}</strong> Friends</span>
+    <span><strong>{{ profileMediaTotal }}</strong> Photos &amp; videos</span>
+  </div>
+
+  @if (editMode) {
+    <form class="profile-edit-panel" novalidate (ngSubmit)="saveProfile()">
+      <div class="profile-edit-panel-heading">
+        <div>
+          <p>Personal information</p>
+          <h2>Edit profile</h2>
+        </div>
+        <button type="button" class="profile-icon-button" title="Close edit form" aria-label="Close edit form" (click)="cancelEdit()">
+          <i class="bi bi-x-lg"></i>
+        </button>
+      </div>
+      <div class="profile-edit-grid">
+        <label>
+          Full name
+          <input type="text" name="fullName" [(ngModel)]="editFullName" maxlength="150" required />
+        </label>
+        <label>
+          About
+          <textarea name="about" [(ngModel)]="editAbout" maxlength="1000" rows="3"></textarea>
+        </label>
+        <label class="profile-file-picker">
+          <span><i class="bi bi-person-bounding-box"></i> Profile photo</span>
+          <input #profileFileInput type="file" accept="image/*" (change)="selectProfileFile($event)" />
+          <small>{{ selectedProfileFile?.name || 'Choose a new profile photo' }}</small>
+        </label>
+        <label class="profile-file-picker">
+          <span><i class="bi bi-image"></i> Cover photo</span>
+          <input #coverFileInput type="file" accept="image/*" (change)="selectCoverFile($event)" />
+          <small>{{ selectedCoverFile?.name || 'Choose a new cover photo' }}</small>
+        </label>
+      </div>
+      <div class="profile-edit-actions">
+        <button type="button" class="profile-action" [disabled]="savingProfile" (click)="saveProfile()">
+          <i class="bi bi-check2"></i>
+          {{ savingProfile ? 'Saving...' : 'Save changes' }}
+        </button>
+        <button type="button" class="profile-action secondary" [disabled]="savingProfile" (click)="cancelEdit()">
+          Cancel
+        </button>
+      </div>
+    </form>
+  }
+
+  <nav class="profile-tabs" aria-label="Profile sections">
+    <button type="button" [class.active]="activeTab === 'posts'" (click)="selectTab('posts')">Posts</button>
+    <button type="button" [class.active]="activeTab === 'about'" (click)="selectTab('about')">About</button>
+    <button type="button" [class.active]="activeTab === 'photos'" (click)="selectTab('photos')">Photos</button>
+    <button type="button" [class.active]="activeTab === 'friends'" (click)="selectTab('friends')">Friends</button>
+  </nav>
+
+  @if (loading || contentLoading) {
+    <p class="api-state">Loading profile...</p>
+  }
+  @if (notice) {
+    <p class="profile-status" role="status">{{ notice }}</p>
+  }
+
+  <main class="profile-content">
+    @if (activeTab === 'posts') {
+      @if (profilePosts.length > 0) {
+        <div class="profile-post-list">
+          @for (post of profilePosts; track post.id) {
+            <article class="profile-post">
+              <header>
+                <img [src]="avatarUrl(post.authorProfilePhotoUrl, post.authorFullName)" [alt]="post.authorFullName" />
+                <div>
+                  <a [routerLink]="['/profile', post.authorId]"><strong>{{ post.authorFullName || post.authorUsername }}</strong></a>
+                  <span>{{ post.createdAt || 'Published recently' }}</span>
+                </div>
+                @if (isCurrentUser && editingPostId !== post.id) {
+                  <div class="post-management" aria-label="Post actions">
+                    <button type="button" class="post-management-button" title="Edit post" aria-label="Edit post" (click)="beginPostEdit(post)">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                    <button type="button" class="post-management-button danger" title="Delete post" aria-label="Delete post" [disabled]="postActionId === post.id" (click)="deleteProfilePost(post)">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </div>
+                }
+              </header>
+              @if (editingPostId === post.id) {
+                <div class="post-edit-form">
+                  <textarea [(ngModel)]="editingCaption" maxlength="4000" aria-label="Edit post"></textarea>
+                  <div>
+                    <button type="button" class="post-edit-button muted" [disabled]="postActionId === post.id" (click)="cancelPostEdit()">Cancel</button>
+                    <button type="button" class="post-edit-button" [disabled]="postActionId === post.id || !editingCaption.trim()" (click)="savePostEdit(post)">
+                      {{ postActionId === post.id ? 'Saving...' : 'Save' }}
+                    </button>
+                  </div>
+                </div>
+              } @else {
+                <p>{{ post.caption }}</p>
+              }
+              @if (post.media?.[0]; as media) {
+                @if (media.mediaType === 'VIDEO') {
+                  <video controls preload="metadata" [src]="media.url" aria-label="Post video"></video>
+                } @else {
+                  <img [src]="media.url" alt="Post image" />
+                }
+              }
+              <footer>
+                <button
+                  type="button"
+                  class="profile-post-reaction"
+                  [class.active]="post.likedByCurrentUser"
+                  [disabled]="profileLikeLoadingId !== null"
+                  (click)="toggleProfileLike(post)"
+                  aria-label="Like post"
+                >
+                  <i class="bi bi-hand-thumbs-up-fill"></i>
+                  {{ post.likesCount }}
+                </button>
+                <span><i class="bi bi-chat-left-text-fill"></i> {{ post.commentsCount }}</span>
+              </footer>
+              <section class="profile-post-comments" aria-label="Post comments">
+                @if (profileCommentsLoading[post.id]) {
+                  <p class="profile-comments-loading">Loading comments...</p>
+                }
+                @for (comment of (profileComments[post.id] || []); track comment.id) {
+                  <article class="profile-comment-row">
+                    <span class="comment-avatar">{{ (comment.authorFullName || comment.authorUsername).charAt(0).toUpperCase() }}</span>
+                    <p>
+                      <a [routerLink]="['/profile', comment.authorId]"><strong>{{ comment.authorFullName || comment.authorUsername }}</strong></a>
+                      {{ comment.content }}
+                    </p>
+                  </article>
+                }
+                <div class="profile-comment-composer">
+                  <input
+                    type="text"
+                    [(ngModel)]="profileCommentText[post.id]"
+                    placeholder="Write a comment"
+                    [attr.aria-label]="'Write a comment on ' + (post.authorFullName || post.authorUsername) + ' post'"
+                    (keyup.enter)="addProfileComment(post)"
+                  />
+                  <button
+                    type="button"
+                    aria-label="Add comment"
+                    [disabled]="profileCommentSaving[post.id] || !(profileCommentText[post.id] || '').trim()"
+                    (click)="addProfileComment(post)"
+                  >
+                    <i class="bi bi-send-fill"></i>
+                  </button>
+                </div>
+              </section>
+            </article>
+          }
+        </div>
+      } @else if (!contentLoading) {
+        <div class="profile-empty-state">
+          <i class="bi bi-file-post"></i>
+          <h2>No posts yet</h2>
+          <p>Posts you create will appear here.</p>
+          <a routerLink="/">Create a post from Home</a>
+        </div>
+      }
+    }
+
+    @if (activeTab === 'about') {
+      <section class="profile-info-panel">
+        <h2>About</h2>
+        <div class="profile-info-row"><i class="bi bi-person"></i><span>{{ selectedUser?.fullName }}</span></div>
+        <div class="profile-info-row"><i class="bi bi-at"></i><span>{{ selectedUser?.username }}</span></div>
+        @if (isCurrentUser) {
+          <div class="profile-info-row"><i class="bi bi-envelope"></i><span>{{ selectedUser?.email }}</span></div>
+        }
+        <div class="profile-info-row"><i class="bi bi-chat-left-text"></i><span>{{ selectedUser?.about || 'No introduction added yet.' }}</span></div>
+      </section>
+    }
+
+    @if (activeTab === 'photos') {
+      @if (profileImages.length > 0 || profileVideos.length > 0) {
+        <div class="profile-media-grid">
+          @for (image of profileImages; track image.id) {
+            <img [src]="image.url" [alt]="image.originalFilename || 'Profile photo'" />
+          }
+          @for (video of profileVideos; track video.id) {
+            <video controls preload="metadata" [src]="video.url" [attr.aria-label]="video.originalFilename || 'Profile video'"></video>
+          }
+        </div>
+      } @else if (!contentLoading) {
+        <div class="profile-empty-state"><i class="bi bi-images"></i><h2>No photos or videos yet</h2></div>
+      }
+    }
+
+    @if (activeTab === 'friends') {
+      @if (profileFriends.length > 0) {
+        <div class="profile-friends-list">
+          @for (friend of profileFriends; track friend.friend.id) {
+            <article>
+              <img class="suggestion-avatar" [src]="avatarUrl(friend.friend.profilePhotoUrl, friend.friend.fullName)" [alt]="friend.friend.fullName" />
+              <div>
+                <a [routerLink]="['/profile', friend.friend.id]">{{ friend.friend.fullName }}</a>
+                <small>&#64;{{ friend.friend.username }}</small>
+              </div>
+              <a class="friend-message-link" [routerLink]="['/messages', friend.friend.id]" title="Message" aria-label="Message friend">
+                <i class="bi bi-chat-dots"></i>
+              </a>
+            </article>
+          }
+        </div>
+      } @else if (!contentLoading) {
+        <div class="profile-empty-state"><i class="bi bi-people"></i><h2>No friends yet</h2><p>Find people from the Friends page.</p></div>
+      }
+    }
+  </main>
+</section>

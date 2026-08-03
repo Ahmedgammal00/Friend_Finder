@@ -1,0 +1,8 @@
+.git
+.gitignore
+output
+tmp
+**/node_modules
+**/target
+**/dist
+**/.angular

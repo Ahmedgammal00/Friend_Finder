@@ -1,0 +1,90 @@
+<header class="site-header">
+  <div class="site-header-inner">
+    <a class="brand" routerLink="/" aria-label="Friend Finder home">
+      <span class="brand-symbol"></span>
+      <span>{{ title }}</span>
+    </a>
+
+    <div class="header-search-wrap">
+      <label class="header-search">
+        <i class="bi bi-search"></i>
+        <input
+          type="search"
+          placeholder="Search friends, photos, videos"
+          [ngModel]="searchQuery"
+          (ngModelChange)="onSearch($event)"
+          aria-label="Search friends, photos, videos"
+        />
+        @if (searchQuery) {
+          <button type="button" class="search-clear" aria-label="Clear search" (click)="clearSearch()">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        }
+      </label>
+
+      @if (searchQuery.trim().length >= 1) {
+        <div class="search-results" role="listbox" aria-label="People search results">
+          @if (searchNotice) {
+            <p class="search-notice">{{ searchNotice }}</p>
+          }
+          @for (result of searchResults; track result.id) {
+            <a
+              class="search-result"
+              [routerLink]="['/profile', result.id]"
+              (click)="clearSearch()"
+              role="option"
+            >
+              <span class="search-result-avatar">{{ result.fullName.charAt(0) }}</span>
+              <span>
+                <strong>{{ result.fullName }}</strong>
+                <small>{{ result.username }}</small>
+              </span>
+            </a>
+          }
+        </div>
+      }
+    </div>
+
+    <nav class="top-nav" aria-label="Main navigation">
+      @for (item of topNavItems; track item.label) {
+        <a
+          class="top-nav-item"
+          [class.top-nav-message]="item.label === 'Messages'"
+          [routerLink]="item.route"
+          routerLinkActive="active"
+          [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+        >
+          <span>{{ item.label }}</span>
+          @if (item.caret && item.icon) {
+            <i [attr.class]="'bi ' + item.icon"></i>
+          }
+          @if (item.label === 'Messages') {
+            @if (unreadMessages$ | async; as unreadMessages) {
+              @if (unreadMessages > 0) {
+                <span class="notification-badge">{{ unreadMessages > 99 ? '99+' : unreadMessages }}</span>
+              }
+            }
+          }
+        </a>
+      }
+      @if (currentUser$ | async) {
+        <a class="header-notification-link" routerLink="/notifications" routerLinkActive="active" aria-label="Notifications" title="Notifications">
+          <i class="bi bi-bell-fill"></i>
+          @if (unreadNotifications$ | async; as unread) {
+            @if (unread > 0) {
+              <span class="notification-badge">{{ unread > 99 ? '99+' : unread }}</span>
+            }
+          }
+        </a>
+      }
+      @if (currentUser$ | async; as user) {
+        <div class="header-session">
+          <a class="header-user" [routerLink]="['/profile', user.id]">{{ user.fullName }}</a>
+          <button type="button" class="header-logout" aria-label="Sign out" title="Sign out" (click)="signOut()">
+            <i class="bi bi-box-arrow-right"></i>
+          </button>
+        </div>
+      }
+    </nav>
+  </div>
+</header>

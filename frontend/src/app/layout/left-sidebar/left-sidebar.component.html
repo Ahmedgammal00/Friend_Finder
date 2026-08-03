@@ -1,0 +1,35 @@
+<aside class="left-column">
+  <a class="profile-card profile-card-link" routerLink="/profile">
+    <img [src]="profile.avatarUrl" [alt]="profile.name" />
+    <div>
+      <h1>{{ profile.name }}</h1>
+      <p><i class="bi bi-people-fill"></i>{{ profile.followers }}</p>
+    </div>
+  </a>
+
+  <nav class="side-menu" aria-label="Social menu">
+    @for (item of menuItems; track item.label) {
+      <a
+        class="side-menu-item"
+        [routerLink]="item.route"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.route === '/' }"
+      >
+        <i [attr.class]="'bi ' + item.icon" [style.color]="item.tone"></i>
+        <span>{{ item.label }}</span>
+      </a>
+    }
+  </nav>
+
+  <section class="online-panel" aria-label="Friends preview">
+    <button type="button" class="online-button">Chat online</button>
+    <div class="online-grid">
+      @for (friend of quickFriends; track friend.name) {
+        <button type="button" class="online-avatar" [attr.aria-label]="friend.name">
+          <img [src]="friend.avatarUrl" [alt]="friend.name" />
+          <span></span>
+        </button>
+      }
+    </div>
+  </section>
+</aside>

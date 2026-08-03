@@ -1,0 +1,74 @@
+{
+  "color": {
+    "background": {
+      "app": "#F7F9FC",
+      "surface": "#FFFFFF",
+      "muted": "#EEF3F8"
+    },
+    "brand": {
+      "primary": "#2563EB",
+      "primarySoft": "#DBEAFE",
+      "secondary": "#0F766E",
+      "secondarySoft": "#CCFBF1",
+      "accent": "#F97316",
+      "accentSoft": "#FFEDD5"
+    },
+    "text": {
+      "primary": "#1E293B",
+      "secondary": "#64748B",
+      "inverse": "#FFFFFF"
+    },
+    "border": {
+      "default": "#E2E8F0",
+      "strong": "#CBD5E1"
+    },
+    "state": {
+      "success": "#16A34A",
+      "warning": "#F97316",
+      "danger": "#DC2626",
+      "info": "#2563EB"
+    }
+  },
+  "typography": {
+    "fontFamily": {
+      "base": "Inter, Cairo, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, sans-serif"
+    },
+    "fontSize": {
+      "xs": "12px",
+      "sm": "13px",
+      "base": "15px",
+      "md": "16px",
+      "lg": "18px",
+      "xl": "22px",
+      "xxl": "28px"
+    },
+    "lineHeight": {
+      "tight": "1.25",
+      "base": "1.6"
+    }
+  },
+  "radius": {
+    "sm": "6px",
+    "md": "8px",
+    "lg": "12px",
+    "pill": "999px"
+  },
+  "spacing": {
+    "xs": "4px",
+    "sm": "8px",
+    "md": "12px",
+    "lg": "16px",
+    "xl": "24px",
+    "xxl": "32px"
+  },
+  "shadow": {
+    "sm": "0 12px 28px rgba(15, 23, 42, 0.06)",
+    "md": "0 18px 45px rgba(15, 23, 42, 0.10)"
+  },
+  "breakpoint": {
+    "wide": "1400px",
+    "tablet": "980px",
+    "mobile": "720px",
+    "compact": "520px"
+  }
+}

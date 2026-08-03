@@ -1,0 +1,79 @@
+<main class="messages-page">
+  <section class="messages-panel">
+    <header class="messages-heading">
+      @if (otherUser) {
+        <a routerLink="/messages" class="back-link" aria-label="Back to messages" title="Back to messages">
+          <i class="bi bi-arrow-left"></i>
+        </a>
+      }
+      @if (otherUser) {
+        <img [src]="avatarUrl(otherUser.profilePhotoUrl, otherUser.fullName)" [alt]="otherUser.fullName" />
+        <div>
+          <h1>{{ otherUser.fullName }}</h1>
+          <p>&#64;{{ otherUser.username }}</p>
+        </div>
+      } @else {
+        <div>
+          <h1>Messages</h1>
+          <p>Choose a friend to start a conversation</p>
+        </div>
+      }
+    </header>
+
+    @if (notice) {
+      <p class="api-state" role="status">{{ notice }}</p>
+    }
+
+    @if (otherUser) {
+      @if (loading) {
+        <p class="api-state">Loading conversation...</p>
+      }
+      <section class="messages-thread" aria-label="Conversation">
+        @for (message of messages; track message.id) {
+          <article class="message-bubble" [class.mine]="isMine(message)">
+            <p>{{ message.content }}</p>
+            <small>{{ relativeTime(message.createdAt) }}</small>
+          </article>
+        } @empty {
+          @if (!loading) {
+            <p class="empty-state"><i class="bi bi-chat-heart"></i>Start the conversation.</p>
+          }
+        }
+      </section>
+
+      <form class="message-composer" (ngSubmit)="send()">
+        <input
+          type="text"
+          name="message"
+          [(ngModel)]="draft"
+          maxlength="2000"
+          placeholder="Write a message"
+          aria-label="Write a message"
+        />
+        <button type="submit" aria-label="Send message" [disabled]="sending || !draft.trim()">
+          <i class="bi bi-send-fill"></i>
+        </button>
+      </form>
+    } @else {
+      @if (loading) {
+        <p class="api-state">Loading friends...</p>
+      }
+      <section class="message-contact-list" aria-label="Message contacts">
+        @for (friend of friends; track friend.friend.id) {
+          <a class="message-contact" [routerLink]="['/messages', friend.friend.id]">
+            <img [src]="avatarUrl(friend.friend.profilePhotoUrl, friend.friend.fullName)" [alt]="friend.friend.fullName" />
+            <span>
+              <strong>{{ friend.friend.fullName }}</strong>
+              <small>&#64;{{ friend.friend.username }}</small>
+            </span>
+            <i class="bi bi-chevron-right"></i>
+          </a>
+        } @empty {
+          @if (!loading) {
+            <p class="empty-state"><i class="bi bi-people"></i>Add accepted friends to start messaging.</p>
+          }
+        }
+      </section>
+    }
+  </section>
+</main>

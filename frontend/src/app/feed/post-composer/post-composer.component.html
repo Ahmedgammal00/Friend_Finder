@@ -1,0 +1,33 @@
+<section class="composer-box">
+  <img class="composer-avatar" [src]="profile.avatarUrl" [alt]="profile.name" />
+  <textarea rows="2" [(ngModel)]="caption" placeholder="Write what you wish"></textarea>
+  <div class="composer-tools">
+    @for (action of composerActions; track action.label) {
+      <button
+        type="button"
+        [attr.aria-label]="action.label"
+        [title]="action.label"
+        [disabled]="action.label === 'Map'"
+        (click)="selectMedia(action.label)"
+      >
+        <i [attr.class]="'bi ' + action.icon"></i>
+      </button>
+    }
+  </div>
+  <input #mediaInput class="composer-media-input" type="file" (change)="handleMediaSelection($event)" />
+  @if (selectedMedia) {
+    <div class="composer-media-preview">
+      <i [class]="selectedMedia.type === 'VIDEO' ? 'bi bi-camera-video-fill' : 'bi bi-image-fill'"></i>
+      <span>{{ selectedMedia.file.name }}</span>
+      <button type="button" aria-label="Remove selected media" title="Remove selected media" (click)="removeSelectedMedia()">
+        <i class="bi bi-x-lg"></i>
+      </button>
+    </div>
+  }
+  @if (mediaError) {
+    <p class="composer-media-error" role="alert">{{ mediaError }}</p>
+  }
+  <button type="button" class="publish-button" [disabled]="!caption.trim() || publishing" (click)="submit()">
+    {{ publishing ? 'Publishing...' : 'Publish' }}
+  </button>
+</section>

@@ -1,0 +1,43 @@
+<aside class="right-column">
+  <section class="follow-panel">
+    <h2>Who to Follow</h2>
+    <div class="follow-list">
+      @if (loading) {
+        <p class="api-state">Loading suggestions...</p>
+      }
+      @for (person of suggestions; track person.id) {
+        <article class="follow-item">
+          <a class="follow-person-link" [routerLink]="['/profile', person.id]" [attr.aria-label]="'Open ' + person.fullName + ' profile'">
+            <img [src]="avatarUrl(person.profilePhotoUrl, person.fullName)" [alt]="person.fullName" />
+          </a>
+          <div>
+            <a class="follow-person-name" [routerLink]="['/profile', person.id]">{{ person.fullName }}</a>
+            <button type="button" [disabled]="sendingUserId !== null" (click)="sendRequest(person)">
+              {{ sendingUserId === person.id ? 'Sending...' : 'Add friend' }}
+            </button>
+          </div>
+        </article>
+      } @empty {
+        @if (!loading) {
+          <p class="api-state">No new suggestions right now.</p>
+        }
+      }
+      @if (notice) {
+        <p class="api-state" role="status">{{ notice }}</p>
+      }
+    </div>
+  </section>
+
+  <section class="activity-panel">
+    <h2>Sarah's activity</h2>
+    <div class="activity-list">
+      @for (activity of activityItems; track activity.time) {
+        <article class="activity-item">
+          <strong>{{ activity.name }}</strong>
+          <span>{{ activity.text }}</span>
+          <p>{{ activity.time }}</p>
+        </article>
+      }
+    </div>
+  </section>
+</aside>

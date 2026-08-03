@@ -1,0 +1,87 @@
+<article class="post-card">
+  @if (post.mediaUrl && post.mediaType === 'VIDEO') {
+    <video class="post-hero" [src]="post.mediaUrl" controls preload="metadata"></video>
+  } @else if (post.mediaUrl) {
+    <img class="post-hero" [src]="post.mediaUrl" [alt]="post.author + ' post image'" />
+  } @else {
+    <img class="post-hero" [src]="post.imageUrl" [alt]="post.author + ' post image'" />
+  }
+
+  <div class="post-body">
+    <header class="post-author">
+      <img [src]="post.avatarUrl" [alt]="post.author" />
+      <div class="post-author-copy">
+        <div>
+          @if (post.authorId) {
+            <a [routerLink]="['/profile', post.authorId]"><strong>{{ post.author }}</strong></a>
+          } @else {
+            <strong>{{ post.author }}</strong>
+          }
+          <span>{{ post.badge }}</span>
+        </div>
+        <p>{{ post.timeLabel }}</p>
+      </div>
+      @if (canManage && !editing) {
+        <div class="post-management" aria-label="Post actions">
+          <button type="button" class="post-management-button" aria-label="Edit post" title="Edit post" (click)="beginEdit()">
+            <i class="bi bi-pencil"></i>
+          </button>
+          <button type="button" class="post-management-button danger" aria-label="Delete post" title="Delete post" (click)="requestDelete()">
+            <i class="bi bi-trash3"></i>
+          </button>
+        </div>
+      }
+      <div class="post-reactions">
+        <button type="button" class="like" [class.active]="post.likedByCurrentUser" (click)="likePost.emit(post)" aria-label="Like post">
+          <i class="bi bi-hand-thumbs-up-fill"></i>{{ post.likes }}
+        </button>
+        <span class="dislike"><i class="bi bi-hand-thumbs-down-fill"></i>{{ post.dislikes }}</span>
+        <span class="comment-total"><i class="bi bi-chat-left-text-fill"></i>{{ post.commentsCount ?? post.commentsPreview.length }}</span>
+      </div>
+    </header>
+
+    @if (editing) {
+      <div class="post-edit-form">
+        <textarea [(ngModel)]="editText" maxlength="4000" aria-label="Edit post"></textarea>
+        <div>
+          <button type="button" class="post-edit-button muted" (click)="cancelEdit()">Cancel</button>
+          <button type="button" class="post-edit-button" [disabled]="!editText.trim()" (click)="submitEdit()">Save</button>
+        </div>
+      </div>
+    } @else {
+      <p class="post-text">{{ post.content }}</p>
+    }
+
+    <div class="comments-list">
+      @if (commentsLoading) {
+        <p class="comments-loading">Loading comments...</p>
+      }
+      @for (comment of post.commentsPreview; track comment.author + comment.text) {
+        <article class="comment-row">
+          <span class="comment-avatar" [style.background]="comment.tone">{{ comment.avatar }}</span>
+          <p>
+            @if (comment.authorId) {
+              <a [routerLink]="['/profile', comment.authorId]"><strong>{{ comment.author }}</strong></a>
+            } @else {
+              <strong>{{ comment.author }}</strong>
+            }
+            {{ comment.text }}
+          </p>
+        </article>
+      }
+    </div>
+
+    <div class="comment-composer">
+      <input
+        type="text"
+        [(ngModel)]="commentText"
+        placeholder="Write a comment"
+        aria-label="Write a comment"
+        (keyup.enter)="submitComment()"
+      />
+      <button type="button" aria-label="Add comment" (click)="submitComment()">
+        <i class="bi bi-send-fill"></i>
+      </button>
+    </div>
+  </div>
+</article>
