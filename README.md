@@ -1,60 +1,72 @@
 # Friend Finder
 
-Friend Finder is a Facebook-style social network built as an Angular 17 single-page app and
-a Spring Boot 3 REST API. The first release includes registration/login, password reset,
-profiles, posts, images and videos, likes, comments, friend requests, friendships,
-notifications, and direct messages between accepted friends.
+A social network with a Spring Boot REST API and an Angular client. Two users can exchange messages once they accept a friend request. The same rule applies when reading an existing conversation.
 
-## Project layout
+[Backend checks](https://github.com/Ahmedgammal00/Friend_Finder/actions/workflows/java.yml) · [Data model](docs/database/erd.md) · [API endpoints](backend/README.md#first-endpoints) · [Sign-in screen](docs/sign-in.png)
 
-- `frontend/` Angular UI and dev proxy
-- `backend/` Spring Boot API, JWT security, JPA entities, Flyway migration
-- `docs/database/` ERD and Oracle schema documentation
-- `docs/operations/` runbook for local and Oracle setup
-- `output/pdf/` project details and ERD PDFs
-- `output/uploads/` local media storage during development
+## Follow a request through the API
 
-## Run locally without Oracle
+| Step | Endpoint | What changes |
+| --- | --- | --- |
+| 1 | `POST /api/v1/friend-requests` | A user sends a request to another account. |
+| 2 | `POST /api/v1/friend-requests/{requestId}/accept` | The recipient accepts the request. |
+| 3 | `POST /api/v1/messages/{receiverId}` | The service checks the friendship before saving the message. |
+| 4 | `GET /api/v1/messages/thread/{otherUserId}` | Either friend can retrieve the conversation. |
 
-Start the API from `backend`:
+Inspect the [message service](backend/src/main/java/com/friendfinder/message/service/MessageServiceImpl.java) and the [MockMvc integration tests](backend/src/test/java/com/friendfinder/FriendFinderApplicationTests.java). The tests also cover password resets, rejected uploads, and the health endpoint.
 
-```powershell
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"
+## Architecture
+
+```mermaid
+flowchart LR
+  A[Angular 17] -->|REST| B[Spring Security and JWT]
+  B --> C[Spring Boot services]
+  C --> D[Spring Data JPA]
+  D --> E[(Oracle or local H2)]
+  C --> F[Media storage]
 ```
 
-Start the Angular app from `frontend`:
+The backend uses Java 21 and Spring Boot 3.3. The default profile runs Flyway migrations on Oracle. The local and test profiles use in-memory H2. Uploaded media is stored separately from database records.
 
-```powershell
-pnpm install
-pnpm start
-```
+## Run locally with H2
 
-Open [http://localhost:4200](http://localhost:4200). The Angular dev proxy forwards `/api`
-to Spring Boot on port 8080.
+Install JDK 21 and Node.js 22 with Corepack. The frontend pins pnpm 11 in `package.json`. Open two terminals at the repository root.
 
-## Run with Oracle
+**Terminal 1 · Spring Boot API**
 
-1. Copy `.env.example` to `.env` and replace the Oracle password and `JWT_SECRET`.
-2. Confirm the Oracle service is reachable from the backend.
-3. Start Spring Boot with the default profile.
-
-Flyway applies `V1__initial_schema.sql` and `V2__password_reset_tokens.sql` on a new schema.
-If the schema was created previously from `docs/database/schema-oracle.sql`, Flyway baselines
-it at version 1 and applies V2 before validating the JPA mappings. Oracle is a separate database
-service and requires its own installation and credentials.
-
-Forgot Password uses `MAIL_*` variables to send a reset link. When `MAIL_HOST` is empty during
-local development, the backend logs the reset link so the flow can still be tested safely.
-
-## Verification
-
-```powershell
+```sh
 cd backend
-.\mvnw.cmd test
-cd ..\frontend
-pnpm run build
-pnpm exec ng test --watch=false --browsers=ChromeHeadless
+./mvnw spring-boot:run -Dspring-boot.run.profiles=local
 ```
 
-See `docs/operations/runbook.md` for environment variables, health checks, media storage,
-and the deployment checklist.
+On Windows, run `.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=local"` from the backend folder instead.
+
+**Terminal 2 · Angular client**
+
+```sh
+cd frontend
+corepack pnpm install --frozen-lockfile
+corepack pnpm start
+```
+
+Open [Friend Finder](http://localhost:4200). The development proxy forwards API calls to port 8080. You can check [service health](http://localhost:8080/actuator/health) and browse [Swagger UI](http://localhost:8080/swagger-ui.html).
+
+Use two test accounts in separate browser sessions to try the friend request flow. Restarting the local backend resets the H2 database.
+
+## Oracle and email configuration
+
+Copy `.env.example` to `.env`, supply your own Oracle credentials and JWT secret, and start the API without the local profile. Keep `.env` outside version control. For password reset emails, configure the mail settings in the [operations guide](docs/operations/runbook.md). A local run without a mail host logs reset links, so treat those logs as sensitive.
+
+## Verify the build
+
+```sh
+cd backend
+./mvnw test
+cd ../frontend
+corepack pnpm run build
+corepack pnpm exec ng test --watch=false --browsers=ChromeHeadless
+```
+
+Use `.\mvnw.cmd test` on Windows. Frontend tests require Chrome.
+
+[Ahmed Gammal](https://github.com/Ahmedgammal00)
